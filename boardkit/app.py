@@ -241,6 +241,8 @@ class Action:
     open   url str                                          (desktop opener)
     notice footer text
     cursor the item key to jump the cursor to
+    zoom   the item key to zoom on (the cursor goes with it), or None to
+           unzoom; the board's with_zoom may still refuse it (zcss)
     expand the item key whose inline expansion to open (exactly as enter
            does; a no-op when it is already open; a notice when the key is
            not on screen)
@@ -253,7 +255,7 @@ class Action:
     the desktop opener, so board text that came off the wire cannot turn
     into `open <arbitrary thing>`.
     """
-    kind: str                       # "noop"|"copy"|"open"|"spawn"|"jump"|"notice"|"cursor"|"confirm"|"menu"
+    kind: str                       # "noop"|"copy"|"open"|"spawn"|"jump"|"notice"|"cursor"|"zoom"|"confirm"|"menu"
     value: object = None
     trusted: bool = False
 
@@ -788,6 +790,14 @@ def tui_loop(stdscr, curses_mod, board, *, copy=None, opener=None,
             notice, notice_until = str(act.value), clock.monotonic() + NOTICE_S
         elif act.kind == "cursor":
             ui = replace(ui, cursor_key=str(act.value))
+        elif act.kind == "zoom":
+            # zcss: a board-chosen zoom (repoman-board's digit keys). A key
+            # zooms on it and anchors the cursor there; None unzooms. The
+            # board's with_zoom still decides next frame whether it holds.
+            if act.value is None:
+                ui = replace(ui, zoom=None)
+            else:
+                ui = replace(ui, zoom=str(act.value), cursor_key=str(act.value))
         elif act.kind == "expand":
             # a board-chosen expansion (marshal-board's s on a WAITING /
             # PINNED / fold row, 4324): the toggle branch's open half.

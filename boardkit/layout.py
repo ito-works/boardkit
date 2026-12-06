@@ -9,11 +9,12 @@ Row = list          # list[Line]: one screen row as styled segments
 
 
 def tier_for(width: int, height: int) -> str:
-    """'widget' (<80 cols or <16 rows), 'compact' (<140 or <30), else
-    'dashboard'."""
+    """'widget' (<80 cols or <16 rows), 'compact' (<120 or <30), else
+    'dashboard'. A board whose two columns do not fit from 120 columns
+    keeps itself on one column by its own choice (jibot-code#zcss)."""
     if width < 80 or height < 16:
         return "widget"
-    if width < 140 or height < 30:
+    if width < 120 or height < 30:
         return "compact"
     return "dashboard"
 

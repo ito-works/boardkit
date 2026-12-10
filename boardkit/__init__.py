@@ -14,10 +14,26 @@ launcher board <context>: one herdr tab per context, focused when it exists
 
 Nothing here imports curses at module level.
 
+Version rule (erzg): a commit that changes what a board draws bumps
+__version__ in the same commit. That covers tier thresholds, layout, boxes,
+panels, glyphs, colours and text formatting, and also the standard keymap and
+the registry. The version is the date of the bump, YYYY.MM.DD; a second bump
+on one day appends .01, then .02, always two digits: consumers compare the
+version as a string, where .10 sorts before .9. It only ever increases.
+Before such a change lands, check every consumer:
+  repoman-board     calls layout.tier_for
+  routing-board     draws with panels
+  experiment-board  draws with layout
+  dash-tui          calls layout.tier_for; lives in another repository, pins
+                    BOARDKIT_MIN_VERSION and keeps hashes of rendered frames
+
 Published to https://github.com/ito-works/boardkit by ops/repoman/bin/boardkit-publish after each landing (S3d).
 """
 
 # y9nb: the contract S3's dash-tui pins against (the standard keymap,
 # [ / ], the registry). 6swq: J / K joined the standard keymap, so a board
-# that bound either to its own action is refused at startup.
-__version__ = "2026.09.25"
+# that bound either to its own action is refused at startup. erzg: the first
+# version that promises the dashboard tier from 120 columns (it was 140; zcss
+# changed it under 2026.09.25), the 1-9 panel keys' "zoom" action, the herdr
+# launcher and the 256-colour yellow.
+__version__ = "2026.12.10"
